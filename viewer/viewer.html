@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reddit Focus</title>
+  <link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+  <div id="app" class="app" data-hud="visible" data-mode="media">
+    <!-- Auto-next timer bar along top edge -->
+    <div id="timer-track" class="timer-track" role="progressbar" aria-label="Auto-next timer" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+      <div id="timer-fill" class="timer-fill"></div>
+    </div>
+
+    <!-- Auto-hiding minimal controls -->
+    <header id="hud" class="hud" aria-label="Viewer controls">
+      <form id="feed-form" class="feed-form" autocomplete="off">
+        <label class="visually-hidden" for="feed-input">Subreddit or Reddit URL</label>
+        <input
+          id="feed-input"
+          class="feed-input"
+          type="text"
+          spellcheck="false"
+          placeholder="r/popular"
+          aria-label="Subreddit or Reddit URL"
+        >
+      </form>
+
+      <div class="hud-actions">
+        <button id="btn-timer-toggle" class="hud-btn" type="button" title="Pause or resume auto-next timer (Space)" aria-label="Toggle auto-next timer">
+          <svg id="icon-timer-pause" class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="6" y="5" width="4" height="14" rx="1"></rect>
+            <rect x="14" y="5" width="4" height="14" rx="1"></rect>
+          </svg>
+          <svg id="icon-timer-play" class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+            <path d="M7 5.5v13l11-6.5-11-6.5Z"></path>
+          </svg>
+          <span id="timer-readout" class="timer-readout">10s</span>
+        </button>
+
+        <label class="visually-hidden" for="interval-select">Auto-next interval</label>
+        <select id="interval-select" class="hud-select" title="Auto-next interval" aria-label="Auto-next interval">
+          <option value="3">3s</option>
+          <option value="5">5s</option>
+          <option value="8">8s</option>
+          <option value="10">10s</option>
+          <option value="15">15s</option>
+          <option value="20">20s</option>
+          <option value="30">30s</option>
+          <option value="60">60s</option>
+        </select>
+
+        <button id="btn-mute" class="hud-btn hud-icon-btn" type="button" title="Mute or unmute video (M)" aria-label="Toggle audio mute" hidden>
+          <svg id="icon-muted" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <svg id="icon-unmuted" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </button>
+
+        <button id="btn-fullscreen" class="hud-btn hud-icon-btn" type="button" title="Toggle browser fullscreen (F)" aria-label="Toggle browser fullscreen">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4"></path>
+          </svg>
+        </button>
+
+        <button id="btn-close" class="hud-btn hud-icon-btn" type="button" title="Exit focus mode (Esc)" aria-label="Exit focus mode" hidden>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Edge navigation buttons (auto-hide with HUD) -->
+    <button id="btn-prev" class="nav-edge nav-edge-left" type="button" title="Previous post (Left arrow)" aria-label="Previous post">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+
+    <button id="btn-next" class="nav-edge nav-edge-right" type="button" title="Next post (Right arrow)" aria-label="Next post">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+
+    <!-- Primary fullscreen post stage -->
+    <main id="stage" class="stage" aria-live="polite">
+      <div id="state-panel" class="state-panel">
+        <div class="spinner" aria-hidden="true"></div>
+        <p id="state-message" class="state-message">Loading posts…</p>
+        <div id="state-actions" class="state-actions" hidden>
+          <button id="btn-retry" class="retry-btn" type="button">Retry</button>
+          <a id="link-open-reddit" class="retry-btn retry-link" href="https://www.reddit.com" target="_blank" rel="noopener noreferrer" hidden>Open on Reddit</a>
+        </div>
+      </div>
+
+      <!-- Media canvas (images, galleries, videos, links) -->
+      <div id="media-stage" class="media-stage" hidden>
+        <div id="media-frame" class="media-frame"></div>
+        <div id="gallery-bar" class="gallery-bar" hidden>
+          <button id="btn-gallery-prev" class="gallery-btn" type="button" aria-label="Previous image in gallery">Prev</button>
+          <span id="gallery-counter" class="gallery-counter">1 / 1</span>
+          <button id="btn-gallery-next" class="gallery-btn" type="button" aria-label="Next image in gallery">Next</button>
+        </div>
+      </div>
+
+      <!-- Text / self-post reading canvas -->
+      <article id="text-stage" class="text-stage" hidden>
+        <div class="text-article">
+          <h1 id="text-title" class="post-title text-post-title"></h1>
+          <div id="text-meta" class="post-meta text-post-meta"></div>
+          <div id="text-body" class="text-body"></div>
+        </div>
+      </article>
+    </main>
+
+    <!-- Distraction-free footer showing ONLY title, subreddit, poster, and date -->
+    <footer id="post-footer" class="post-footer" hidden>
+      <div class="footer-inner">
+        <h1 id="post-title" class="post-title"></h1>
+        <div id="post-meta" class="post-meta"></div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="viewer.js"></script>
+</body>
+</html>

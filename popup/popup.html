@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reddit Focus</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup">
+    <header class="header">
+      <div class="brand">
+        <img class="brand-icon" src="../icons/icon-48.png" width="24" height="24" alt="">
+        <h1 class="brand-title">Reddit Focus</h1>
+      </div>
+      <span id="tab-context" class="tab-context"></span>
+    </header>
+
+    <section class="section launch-section">
+      <button id="btn-toggle-reddit" class="primary-btn" type="button" hidden>
+        Enter fullscreen mode
+      </button>
+
+      <form id="launch-form" class="launch-form" autocomplete="off">
+        <label class="field-label" for="subreddit-input">Subreddit or Reddit URL</label>
+        <div class="input-row">
+          <input
+            id="subreddit-input"
+            class="text-input"
+            type="text"
+            spellcheck="false"
+            placeholder="r/popular"
+          >
+          <button id="btn-open-viewer" class="action-btn" type="submit">Open</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">Auto-next timer</h2>
+        <span id="interval-value" class="interval-value">10s</span>
+      </div>
+
+      <label class="check-row" for="opt-auto-next">
+        <input id="opt-auto-next" class="native-check" type="checkbox">
+        <span>Automatically advance to next post</span>
+      </label>
+
+      <div id="timer-controls" class="timer-controls">
+        <label class="visually-hidden" for="interval-range">Seconds per post</label>
+        <input id="interval-range" class="range-input" type="range" min="3" max="60" step="1" value="10">
+
+        <fieldset class="preset-group" aria-label="Quick timer presets">
+          <label class="preset-option">
+            <input type="radio" name="preset" value="5">
+            <span>5s</span>
+          </label>
+          <label class="preset-option">
+            <input type="radio" name="preset" value="10">
+            <span>10s</span>
+          </label>
+          <label class="preset-option">
+            <input type="radio" name="preset" value="15">
+            <span>15s</span>
+          </label>
+          <label class="preset-option">
+            <input type="radio" name="preset" value="30">
+            <span>30s</span>
+          </label>
+        </fieldset>
+
+        <label class="check-row" for="opt-wait-video">
+          <input id="opt-wait-video" class="native-check" type="checkbox">
+          <span>Wait for videos to finish before advancing</span>
+        </label>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Viewing options</h2>
+
+      <label class="check-row" for="opt-auto-open">
+        <input id="opt-auto-open" class="native-check" type="checkbox">
+        <span>Auto-open fullscreen mode on Reddit</span>
+      </label>
+
+      <label class="check-row" for="opt-hide-nsfw">
+        <input id="opt-hide-nsfw" class="native-check" type="checkbox">
+        <span>Hide NSFW posts</span>
+      </label>
+
+      <label class="check-row" for="opt-start-muted">
+        <input id="opt-start-muted" class="native-check" type="checkbox">
+        <span>Start videos muted</span>
+      </label>
+    </section>
+
+    <footer class="footer">
+      <span>← → navigate · Space timer · F fullscreen · Esc exit</span>
+    </footer>
+  </main>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+{
+  "manifest_version": 3,
+  "name": "Reddit Focus — Fullscreen Reader",
+  "version": "1.0.0",
+  "description": "Browse Reddit posts full screen with zero distractions using Left/Right arrow keys and a customizable auto-next timer.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Reddit Focus — Fullscreen Reader",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "permissions": [
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://*.reddit.com/*",
+    "https://*.redd.it/*"
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.reddit.com/*"
+      ],
+      "js": [
+        "content/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "viewer/viewer.html",
+        "viewer/viewer.css",
+        "viewer/viewer.js",
+        "lib/*"
+      ],
+      "matches": [
+        "https://*.reddit.com/*"
+      ]
+    }
+  ],
+  "commands": {
+    "toggle-focus-mode": {
+      "suggested_key": {
+        "default": "Alt+Shift+F",
+        "mac": "Alt+Shift+F"
+      },
+      "description": "Toggle fullscreen focus mode on Reddit"
+    }
+  }
+}
